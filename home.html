@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Financially Sovereign Agents — @0xAnamul</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #020407;
+    --surface: #08101a;
+    --border: #0e2235;
+    --highlight: #00ffe1;
+    --accent2: #7b4dff;
+    --accent3: #ff4d8d;
+    --text: #c8dce8;
+    --muted: #4a6070;
+    --white: #e8f4f8;
+    --ritual-cyan: #00ffe1;
+    --glow: 0 0 18px rgba(0,255,225,0.25);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---- BACKGROUND GRID ---- */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,225,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,225,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* ---- HEADER ---- */
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 56px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--highlight);
+    letter-spacing: 0.05em;
+    text-shadow: var(--glow);
+  }
+
+  .handle {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* ---- ARTICLE HEADER ---- */
+  .article-meta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 2px;
+    border: 1px solid;
+  }
+
+  .tag-research { color: var(--highlight); border-color: rgba(0,255,225,0.3); background: rgba(0,255,225,0.05); }
+  .tag-ritual    { color: var(--accent2);  border-color: rgba(123,77,255,0.3); background: rgba(123,77,255,0.05); }
+  .tag-deai      { color: var(--accent3);  border-color: rgba(255,77,141,0.3); background: rgba(255,77,141,0.05); }
+
+  .date {
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  h1.title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(22px, 4vw, 34px);
+    line-height: 1.2;
+    color: var(--white);
+    margin-bottom: 20px;
+  }
+
+  h1.title span.glow {
+    color: var(--highlight);
+    text-shadow: var(--glow);
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    border-left: 2px solid var(--highlight);
+    padding-left: 14px;
+    margin-bottom: 48px;
+    line-height: 1.6;
+  }
+
+  /* ---- DIVIDER ---- */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--highlight) 0%, transparent 100%);
+    margin: 40px 0;
+    opacity: 0.3;
+  }
+
+  /* ---- TWEET CARDS ---- */
+  .tweet-stream { display: flex; flex-direction: column; gap: 0; }
+
+  .tweet {
+    position: relative;
+    padding: 28px 28px 28px 52px;
+    border-left: 2px solid var(--border);
+    margin-left: 20px;
+    transition: border-color 0.2s;
+  }
+
+  .tweet:hover { border-color: rgba(0,255,225,0.25); }
+
+  .tweet::before {
+    content: attr(data-num);
+    position: absolute;
+    left: -20px;
+    top: 28px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--highlight);
+    line-height: 36px;
+    text-align: center;
+  }
+
+  .tweet.featured::before {
+    background: rgba(0,255,225,0.12);
+    border-color: var(--highlight);
+    box-shadow: var(--glow);
+  }
+
+  .tweet-body {
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--text);
+  }
+
+  .tweet-body p + p { margin-top: 14px; }
+
+  .tweet-body strong, .tweet-body b {
+    color: var(--white);
+    font-weight: 700;
+  }
+
+  .tweet-body em {
+    color: var(--highlight);
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  /* ---- SECTION HEADERS ---- */
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .tweet h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--highlight);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  /* ---- CODE BLOCK ---- */
+  .code-block {
+    background: rgba(0,255,225,0.04);
+    border: 1px solid rgba(0,255,225,0.15);
+    border-radius: 4px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--highlight);
+    line-height: 1.8;
+    overflow-x: auto;
+  }
+
+  .code-block span.dim { color: var(--muted); }
+  .code-block span.acc { color: var(--accent2); }
+  .code-block span.hot { color: var(--accent3); }
+
+  /* ---- QUOTE BLOCKS ---- */
+  .quote {
+    margin: 18px 0;
+    padding: 14px 18px;
+    border-left: 3px solid var(--accent2);
+    background: rgba(123,77,255,0.05);
+    font-style: italic;
+    font-size: 14px;
+    color: #b0c8d8;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .quote cite {
+    display: block;
+    font-style: normal;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+    letter-spacing: 0.1em;
+  }
+
+  /* ---- STAT CARDS ---- */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 18px 0;
+  }
+
+  .stat-card {
+    padding: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--highlight), var(--accent2));
+  }
+
+  .stat-card .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--highlight);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .stat-card .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* ---- CHECKLIST ---- */
+  .checklist {
+    list-style: none;
+    margin: 14px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .checklist li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .checklist li::before {
+    content: '✓';
+    color: var(--highlight);
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* ---- FLOW STEPS ---- */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 18px 0;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .flow-step {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .flow-step:last-child { border-bottom: none; }
+
+  .flow-step .step-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    flex-shrink: 0;
+    width: 28px;
+    padding-top: 1px;
+  }
+
+  .flow-step .step-text { color: var(--text); line-height: 1.6; }
+  .flow-step .step-text strong { color: var(--highlight); }
+
+  /* ---- FINAL CTA ---- */
+  .cta-block {
+    margin-top: 48px;
+    padding: 28px;
+    border: 1px solid rgba(0,255,225,0.25);
+    border-radius: 4px;
+    background: rgba(0,255,225,0.03);
+    text-align: center;
+    box-shadow: var(--glow);
+  }
+
+  .cta-block h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--highlight);
+    margin-bottom: 12px;
+    letter-spacing: 0.04em;
+  }
+
+  .cta-links {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+
+  .cta-link {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--highlight);
+    text-decoration: none;
+    border: 1px solid rgba(0,255,225,0.3);
+    padding: 6px 14px;
+    border-radius: 2px;
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+
+  .cta-link:hover {
+    background: rgba(0,255,225,0.1);
+    box-shadow: var(--glow);
+  }
+
+  /* ---- FOOTER ---- */
+  footer {
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ---- ANIMATIONS ---- */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .article-meta, h1.title, .subtitle {
+    animation: fadeUp 0.7s ease both;
+  }
+
+  h1.title { animation-delay: 0.1s; }
+  .subtitle { animation-delay: 0.2s; }
+
+  /* scanline */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  .highlight-box {
+    background: rgba(123,77,255,0.08);
+    border: 1px solid rgba(123,77,255,0.25);
+    border-radius: 4px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+
+  .big-quote {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.45;
+    padding: 20px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin: 20px 0;
+    letter-spacing: 0.01em;
+  }
+
+  .big-quote em {
+    color: var(--highlight);
+    font-style: normal;
+  }
+
+  @media (max-width: 600px) {
+    .tweet { padding: 22px 16px 22px 40px; margin-left: 16px; }
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- ---- HEADER ---- -->
+  <header class="site-header">
+    <div class="logo">0xAnamul.eth 🦞</div>
+    <div class="handle">@0xAnamul · Ritual Ecosystem Builder</div>
+  </header>
+
+  <!-- ---- ARTICLE META ---- -->
+  <div class="article-meta">
+    <span class="tag tag-research">Research Thread</span>
+    <span class="tag tag-ritual">Ritual Network</span>
+    <span class="tag tag-deai">DeAI Infrastructure</span>
+    <span class="date">June 2026</span>
+  </div>
+
+  <h1 class="title">
+    Financially Sovereign Agents:<br/>
+    How <span class="glow">Ritual's DKMS, RitualWallet & X402</span><br/>
+    Turn AI Entities into Independent Economic Actors
+  </h1>
+
+  <p class="subtitle">
+    10 years in crypto. Watched the whole arc. Nothing messed with my head more than what I've been studying at Ritual the last few months. We're not building tools anymore. We're building <em>economic entities.</em>
+  </p>
+
+  <!-- ================= TWEET STREAM ================= -->
+  <div class="tweet-stream">
+
+    <!-- 1 -->
+    <div class="tweet featured" data-num="1">
+      <div class="tweet-body">
+        <p>Most people think autonomous agents = smarter chatbots with extra steps.</p>
+        <p><strong>Wrong.</strong></p>
+        <p>The real question was never about intelligence. The question was always:</p>
+        <p class="big-quote"><em>"Can software exist independently?"</em></p>
+        <p>Ritual's answer: <strong>yes.</strong> But only if you solve three fundamental problems.</p>
+        <p><strong>Identity. Capital. Payment rails.</strong></p>
+        <p>That's <em>DKMS.</em> That's <em>RitualWallet.</em> That's <em>X402.</em></p>
+        <p>Let me break all three down — from scratch. 🧵</p>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="tweet" data-num="2">
+      <div class="tweet-body">
+        <h2>The Paradigm Shift Nobody Is Talking About</h2>
+        <p>The internet is moving from <strong>tools that answer</strong> to <strong>systems that participate.</strong></p>
+        <p>Single agents → workflows → multi-agent systems → markets, institutions, execution environments with their own incentives.</p>
+        <p>The failure mode is no longer intelligence alone. Agents break on:</p>
+        <ul class="checklist" style="margin-top:12px;">
+          <li>Identity — who are you after the server dies?</li>
+          <li>Privacy — can your keys survive adversarial conditions?</li>
+          <li>Settlement — who pays when no human is online?</li>
+          <li>Scheduling — who triggers you after the operator logs off?</li>
+        </ul>
+        <p style="margin-top:14px;">This is where most "AI agent" projects die. They solve <em>inference.</em> They don't solve <em>existence.</em></p>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="tweet" data-num="3">
+      <div class="tweet-body">
+        <h2>What "Financially Sovereign" Actually Means</h2>
+        <p>A sovereign agent doesn't ask permission to exist.</p>
+        <p>It doesn't need your API key to make a call.<br/>
+           It doesn't need your credit card to pay a bill.<br/>
+           It doesn't need your server to stay alive.</p>
+        <div class="quote">
+          "On every other chain, contracts sit idle until someone calls them.<br/>
+          On Ritual, <strong>agents schedule their own execution,</strong> operate under programmable budgets, and commit capital without human approval."
+          <cite>— Ritual Foundation Documentation</cite>
+        </div>
+        <p>Three things separate a long-lived participant from a tool that answers when called:</p>
+        <ul class="checklist" style="margin-top:10px;">
+          <li>It <strong>outlives its operator</strong> — state, identity, execution survive after the deployer logs off</li>
+          <li>It <strong>holds and spends its own money</strong> — capital fully emancipated from human control</li>
+          <li>It <strong>keeps secrets under adversarial conditions</strong> — keys, prompts, strategy stay confidential even from the operator</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="tweet featured" data-num="4">
+      <div class="tweet-body">
+        <h2>Layer 1: DKMS — The Soul of the Agent</h2>
+        <span class="section-label">Decentralized Key Management System</span>
+        <p>DKMS in Ritual's context isn't just about storing private keys. It's about <em>agent identity that survives failure.</em></p>
+        <div class="quote">
+          "All DA content is encrypted with a DKMS-derived key that is bound to the <strong>sender's address</strong>, not the executor. If executor A goes down, executor B derives the same key via DKMS, downloads the encrypted state, and resumes."
+          <cite>— Ritual Chain Developer Documentation</cite>
+        </div>
+        <p><strong>Huge. Let that sink in.</strong></p>
+        <p>The key is bound to the <em>agent's identity</em>, not the machine running it. This is identity infrastructure for non-human entities — first time we've seen this built into a chain at protocol level.</p>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="tweet" data-num="5">
+      <div class="tweet-body">
+        <p>Here's the exact DKMS revival architecture Ritual uses:</p>
+        <div class="flow">
+          <div class="flow-step"><span class="step-num">→ 01</span><div class="step-text">Every block, builder checks for agents that haven't posted heartbeat within timeout window (configurable, typically <strong>200 blocks</strong>)</div></div>
+          <div class="flow-step"><span class="step-num">→ 02</span><div class="step-text">If agent is silent: marked <strong>FAILED</strong></div></div>
+          <div class="flow-step"><span class="step-num">→ 03</span><div class="step-text">Chain triggers revival — calls Persistent Agent precompile with agent's <strong>last manifest CID</strong></div></div>
+          <div class="flow-step"><span class="step-num">→ 04</span><div class="step-text">Container restored from <strong>DA checkpoint</strong></div></div>
+          <div class="flow-step"><span class="step-num">→ 05</span><div class="step-text">Secrets recovered from <strong>DKMS escrow</strong></div></div>
+          <div class="flow-step"><span class="step-num">→ 06</span><div class="step-text">Agent wakes up with full <strong>memory, identity, and state intact</strong>. No human needed.</div></div>
+        </div>
+        <p>DKMS handles: key derivation · ECIES secrets · PII redaction · X402 payments</p>
+        <p style="margin-top:10px;">An autonomous agent that is indistinguishable from a human must have all <em>seven properties</em>. Missing even one makes it a tool, not an agent.</p>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="tweet featured" data-num="6">
+      <div class="tweet-body">
+        <h2>Layer 2: RitualWallet — The Agent Treasury</h2>
+        <p>Traditional finance: every wallet has a human behind it. Every signature needs human approval. Every payment needs human confirmation.</p>
+        <p><strong>RitualWallet changes that contract fundamentally.</strong></p>
+        <p>It's not a wallet <em>for</em> an agent. It <em>is</em> the agent's financial existence.</p>
+        <div class="quote">
+          "Sovereign agents pay from their RitualWallet balance for each scheduled execution. Persistent agents need at least 0.1 RITUAL in their address balance to cover heartbeat transactions. When the money runs out, the agent stops. <strong>Immortality is economically bounded.</strong> No other platform ties agent lifecycle to blockchain consensus."
+          <cite>— Ritual Chain Developer Documentation</cite>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div class="tweet" data-num="7">
+      <div class="tweet-body">
+        <p>With RitualWallet, the agent:</p>
+        <ul class="checklist">
+          <li>Prices its own services on the open market</li>
+          <li>Settles its own compute bills — autonomously</li>
+          <li>Operates under programmable budgets defined at deploy time</li>
+          <li>Commits capital <strong>without human approval</strong></li>
+          <li>Reinvests earnings back into its own lifecycle</li>
+        </ul>
+        <p style="margin-top:14px;"><strong>Think about what this creates for asset classes:</strong></p>
+        <div class="highlight-box">
+          Software that earns, owns, and reinvests creates instruments <em>no human balance sheet has ever held.</em><br/><br/>
+          New asset classes appear. Markets gain non-human participants. Institutions become composable treaties between autonomous components.
+        </div>
+        <p>RitualWallet isn't a feature. It's a fundamental rethinking of what capital can be attached to.</p>
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div class="tweet featured" data-num="8">
+      <div class="tweet-body">
+        <h2>Layer 3: X402 — Payment Rails of the Agentic Internet</h2>
+        <p>HTTP 402 "Payment Required" has existed since <strong>1996.</strong></p>
+        <p>For 29 years: it did absolutely nothing.</p>
+        <p>Then Coinbase dropped the X402 whitepaper in <strong>May 2025</strong> and resurrected a dead status code.</p>
+        <p>The idea is brutally simple:</p>
+        <div class="flow">
+          <div class="flow-step"><span class="step-num">01</span><div class="step-text">Agent requests resource from API server</div></div>
+          <div class="flow-step"><span class="step-num">02</span><div class="step-text">Server returns <strong>HTTP 402</strong> with payment instructions (price, chain, token, nonce)</div></div>
+          <div class="flow-step"><span class="step-num">03</span><div class="step-text">Agent reads price, signs stablecoin transaction, attaches proof</div></div>
+          <div class="flow-step"><span class="step-num">04</span><div class="step-text">Agent retries request with payment header</div></div>
+          <div class="flow-step"><span class="step-num">05</span><div class="step-text">Access granted. Settled onchain. <strong>No accounts. No API keys. No humans.</strong></div></div>
+        </div>
+        <p>The nonce prevents replay attacks. The client needs no account with the server. The server needs only a wallet address and a verifier.</p>
+      </div>
+    </div>
+
+    <!-- 9 -->
+    <div class="tweet" data-num="9">
+      <div class="tweet-body">
+        <p>The X402 ecosystem has grown insane fast:</p>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <span class="stat-num">100M+</span>
+            <span class="stat-label">Cumulative transactions on Base (Q1 2026)</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num">35M+</span>
+            <span class="stat-label">Transactions on Solana since mid-2025</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num">$33T</span>
+            <span class="stat-label">Stablecoin transaction volume in 2025 (+72% YoY)</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num">$420B</span>
+            <span class="stat-label">Projected stablecoin supply by end of 2026</span>
+          </div>
+        </div>
+        <p style="margin-top:4px;"><strong>Major integrations:</strong></p>
+        <ul class="checklist">
+          <li>Coinbase + Cloudflare co-founded X402 Foundation (Sept 2025)</li>
+          <li>Google integrated X402 into Agent Payments Protocol (AP2)</li>
+          <li>Visa support via Trusted Agent Protocol (TAP)</li>
+          <li>Stripe integrated via Agent Commerce Protocol (ACP)</li>
+        </ul>
+        <p style="margin-top:10px;">This is no longer a crypto experiment. It's <em>middleware for the machine economy.</em></p>
+      </div>
+    </div>
+
+    <!-- 10 -->
+    <div class="tweet featured" data-num="10">
+      <div class="tweet-body">
+        <h2>How All Three Create Financial Sovereignty</h2>
+        <p>Most "AI agent" projects solve one problem. Maybe two.</p>
+        <p>Ritual solves all three in a single unified architecture.</p>
+        <div class="code-block">
+<span class="dim">// The Three Pillars of Financially Sovereign Agents</span>
+
+<span class="hot">DKMS</span>          → <span class="dim">Who is the agent?</span>
+                  <span class="acc">identity + secrets + state revival</span>
+
+<span class="hot">RitualWallet</span>  → <span class="dim">What can it spend?</span>
+                  <span class="acc">capital + lifecycle + programmable budgets</span>
+
+<span class="hot">X402</span>          → <span class="dim">How does it pay?</span>
+                  <span class="acc">HTTP-native settlement + micropayments</span>
+        </div>
+        <p>And all three are <strong>native precompiles.</strong> Not middleware. Not oracles. Not workarounds. <em>Built into the chain itself.</em></p>
+      </div>
+    </div>
+
+    <!-- 11 -->
+    <div class="tweet" data-num="11">
+      <div class="tweet-body">
+        <p><strong>The concrete lifecycle of a financially sovereign agent on Ritual:</strong></p>
+        <div class="flow">
+          <div class="flow-step"><span class="step-num">01</span><div class="step-text">Agent wakes up — <strong>DKMS</strong> revives it from state checkpoint, full memory + identity restored</div></div>
+          <div class="flow-step"><span class="step-num">02</span><div class="step-text">Agent schedules its next execution via <strong>Scheduler precompile</strong></div></div>
+          <div class="flow-step"><span class="step-num">03</span><div class="step-text">Agent needs data — calls HTTP precompile, hits <strong>X402-enabled API</strong>, receives HTTP 402</div></div>
+          <div class="flow-step"><span class="step-num">04</span><div class="step-text"><strong>RitualWallet</strong> signs payment, X402 settles on-chain in stablecoin</div></div>
+          <div class="flow-step"><span class="step-num">05</span><div class="step-text">Agent receives data, runs <strong>LLM inference inside TEE</strong> — output attested on-chain</div></div>
+          <div class="flow-step"><span class="step-num">06</span><div class="step-text">Agent earns from its own service, <strong>reinvests into RitualWallet</strong></div></div>
+          <div class="flow-step"><span class="step-num">07</span><div class="step-text"><em>Repeat. Forever. No human touches steps 1–7.</em></div></div>
+        </div>
+        <p style="margin-top:12px;"><em>"As long as it has funds, it operates forever."</em></p>
+        <p>That's not a product roadmap. That's a new class of economic entity.</p>
+      </div>
+    </div>
+
+    <!-- 12 -->
+    <div class="tweet" data-num="12">
+      <div class="tweet-body">
+        <h2>The Architecture Behind It All</h2>
+        <p>Ritual Chain runs <strong>two execution paths over the same state:</strong></p>
+        <div class="highlight-box">
+          <strong>Replicated execution</strong> (standard EVM) — handles deterministic ops: token transfers, storage reads, contract calls. Every validator re-executes these.<br/><br/>
+          <strong>Delegated execution</strong> — handles everything else: LLM inference, HTTP calls, agent orchestration, image generation. Runs once inside a TEE, result is <em>verified rather than replicated.</em><br/><br/>
+          Both paths share state. A delegated LLM call can read a storage slot just written by a replicated transfer in the <em>same block.</em>
+        </div>
+        <p>16 native precompiles. EVM-compatible. Write Solidity as you always have.</p>
+        <p style="margin-top:10px;">Ritual calls this "superposition" — two execution models coexisting over a single shared state machine. The Symphony paper formalizes it. Nothing else in L1 design does this.</p>
+      </div>
+    </div>
+
+    <!-- 13 -->
+    <div class="tweet featured" data-num="13">
+      <div class="tweet-body">
+        <h2>The Scale This Is Moving At</h2>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <span class="stat-num">$3–5T</span>
+            <span class="stat-label">Agentic commerce B2C revenue by 2030 (Galaxy Research)</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num">$1T+</span>
+            <span class="stat-label">e-commerce spending influenced by agentic AI (IMF 2026)</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num">80%</span>
+            <span class="stat-label">Fortune 500 already use active AI agents in production (Microsoft, Feb 2026)</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num">$230B</span>
+            <span class="stat-label">Stablecoin market cap as of Q1 2026</span>
+          </div>
+        </div>
+        <div class="quote">
+          "Agent-based AI represents a trillion-dollar opportunity."
+          <cite>— NVIDIA CEO Jensen Huang, GTC 2026</cite>
+        </div>
+        <p>The machine-to-machine economy isn't coming. <em>It's already here.</em> And the infrastructure question is: <strong>who built the rails?</strong></p>
+      </div>
+    </div>
+
+    <!-- 14 -->
+    <div class="tweet" data-num="14">
+      <div class="tweet-body">
+        <h2>Why Ritual Is Uniquely Positioned</h2>
+        <p>No other major L1 has all of this natively:</p>
+        <ul class="checklist">
+          <li>Native LLM inference as precompile (TEE-attested, on-chain settled)</li>
+          <li>Autonomous scheduling — no keeper bots, no cron jobs on rented servers</li>
+          <li>DKMS for non-human identity and secrets management</li>
+          <li>RitualWallet for agent-native capital and lifecycle budgeting</li>
+          <li>X402 integration for machine-to-machine payments</li>
+          <li>TEE + ZK + FHE for confidential compute (per-call flexibility)</li>
+          <li>Agent revival via dead man's switch (every ~200 blocks)</li>
+          <li>EVM-compatible — no new language, no rewrite</li>
+          <li>16 precompiled contracts across the full agent stack</li>
+        </ul>
+        <div class="quote">
+          "Ritual is not interesting because it has precompiles. It is interesting because those primitives let you build systems that no other major L1 can host natively today: sovereign agents, identity markets, private multimodal interfaces, agent-native companies, and market structure designed for machine participants."
+          <cite>— Ritual Chain Developer Documentation</cite>
+        </div>
+      </div>
+    </div>
+
+    <!-- 15 -->
+    <div class="tweet featured" data-num="15">
+      <div class="tweet-body">
+        <h2>The Bigger Picture</h2>
+        <p>For 10 years I've watched crypto try to find product-market fit.</p>
+        <p>Store of value → yes.<br/>
+           Speculation → yes.<br/>
+           DeFi rails → yes.<br/>
+           But the "world computer" thesis always felt incomplete.</p>
+        <p style="margin-top:14px;"><strong>Now I see it.</strong></p>
+        <p>The world computer needs <em>world citizens.</em></p>
+        <p>Not humans interacting with contracts. <strong>Contracts that are citizens.</strong></p>
+        <p style="margin-top:14px;">That's what financially sovereign agents are. That's what DKMS, RitualWallet, and X402 enable together.</p>
+        <p class="big-quote"><em>"The next markets won't be built by humans alone."</em><br/><span style="font-size:14px;color:var(--muted);">— Ritual</span></p>
+        <p>We're watching that sentence go from thesis to infrastructure. 🦞</p>
+      </div>
+    </div>
+
+  </div>
+  <!-- end tweet stream -->
+
+  <!-- ---- CTA BLOCK ---- -->
+  <div class="cta-block">
+    <h3>🦞 Build on Ritual. Explore the Stack.</h3>
+    <p style="font-size:13px;color:var(--muted);margin-top:6px;">
+      The sovereign chain for autonomous intelligence is live. Agents are already in the wild.
+    </p>
+    <div class="cta-links">
+      <a class="cta-link" href="https://ritual.net" target="_blank">ritual.net</a>
+      <a class="cta-link" href="https://ritualfoundation.org" target="_blank">ritualfoundation.org</a>
+      <a class="cta-link" href="https://docs.ritualfoundation.org" target="_blank">docs →</a>
+      <a class="cta-link" href="https://agents.ritualfoundation.org" target="_blank">live agents →</a>
+      <a class="cta-link" href="https://twitter.com/ritualnet" target="_blank">@ritualnet</a>
+    </div>
+    <p style="margin-top:20px;font-size:12px;color:var(--muted);">
+      Repost if this changed how you think about agents.<br/>
+      Built with 🦞 by <strong style="color:var(--highlight);">@0xAnamul</strong> · Web3 builder · Ritual Ecosystem
+    </p>
+  </div>
+
+  <!-- ---- FOOTER ---- -->
+  <footer>
+    <span>@0xAnamul · 10 years in crypto · Bangladesh 🇧🇩</span>
+    <span>June 2026 · Ritual Ecosystem Thread</span>
+  </footer>
+
+</div>
+</body>
+</html>
